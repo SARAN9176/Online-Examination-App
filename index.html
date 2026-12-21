@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Examination</title>
+<meta name="description" content="Online Examination live demo with student login, timed exams, auto-save answers, auto-submit and instant results.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section id="view-login" class="view active">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand"><span class="brand-mark">OE</span><span>Online Examination</span><span class="skip-chip">Student</span></div>
+      <div class="hero-panel">
+        <div class="float-chip chip-a"><strong>4</strong><small>Assessments</small></div>
+        <div class="hero-orb"><span>✓</span></div>
+        <div class="float-chip chip-b"><strong>Auto-save</strong><small>Answers protected</small></div>
+        <div class="scan-chip"><i></i> Examination delivery · Ready</div>
+      </div>
+      <h1>Your examination,<br><span>delivered by AI.</span></h1>
+      <form id="login-form" novalidate>
+        <label class="field"><span>Student ID</span><input id="login-id" type="text" placeholder="OE-1001" autocomplete="username" required></label>
+        <label class="field"><span>Password</span><input id="login-pass" type="password" placeholder="••••" autocomplete="current-password" required></label>
+        <p id="login-error" class="error" role="alert"></p>
+        <button class="btn-primary" type="submit">Sign In <span class="btn-arrow">→</span></button>
+      </form>
+      <p class="demo-note">Demo accounts: <button type="button" class="linklike" data-demo="OE-1001|1234">OE-1001 / 1234</button> ·
+        <button type="button" class="linklike" data-demo="OE-1002|2345">OE-1002 / 2345</button> ·
+        <button type="button" class="linklike" data-demo="OE-1003|3456">OE-1003 / 3456</button></p>
+    </div>
+  </div>
+</section>
+
+<div id="app" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">OE</span><span>Online Examination</span></div>
+    <p class="side-sub">Student Examination<br>Portal</p>
+    <nav class="side-nav" aria-label="Main">
+      <button data-nav="dashboard" class="active"><span>⌂</span> Dashboard</button>
+      <button data-nav="exams"><span>▦</span> Examinations</button>
+      <button data-nav="setup"><span>⚙</span> Exam Setup</button>
+      <button data-nav="integration"><span>⇄</span> Integration APIs</button>
+    </nav>
+    <div class="side-student">
+      <div class="avatar" id="side-avatar">S</div>
+      <div><strong id="side-name">Saran D P</strong><small id="side-id">OE-1001</small></div>
+      <button id="logout-btn" class="icon-btn" title="Sign out" aria-label="Sign out">↩</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section id="view-dashboard" class="view">
+      <header class="page-head">
+        <div class="head-user"><div class="avatar" id="head-avatar">S</div>
+          <div><small id="greeting">Good morning</small><strong id="head-name">Saran D P</strong></div></div>
+        <div class="head-actions"><button class="circle-btn" data-nav="exams" aria-label="Search examinations">⌕</button>
+        <button class="circle-btn" id="bell-btn" aria-label="Notifications">♪<i class="dot"></i></button></div>
+      </header>
+      <h2 class="big-title">Here's today,<br><span>your assessments decoded.</span></h2>
+      <div class="status-row"><span class="black-chip"><i class="green-dot"></i><span id="dash-status">All systems stable</span></span><span class="muted" id="dash-date"></span></div>
+      <div class="dash-grid">
+        <article class="card gauge-card">
+          <div class="card-head"><div><h3><span class="mini-icon">◎</span> Completion</h3><small class="live">● Live</small></div>
+          <button class="circle-btn small" data-nav="exams" aria-label="Open examinations">↗</button></div>
+          <div class="gauge" id="gauge" role="img" aria-label="Assessment completion gauge"></div>
+          <div class="gauge-center"><strong id="gauge-value">0</strong><small>%</small><p id="gauge-label">No attempts yet</p></div>
+          <div class="gauge-scale"><span>0</span><span>100</span></div>
+        </article>
+        <div class="stat-stack">
+          <article class="card stat-card"><small>▦ Open now</small><strong id="stat-open">0</strong><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="hot"></i></div></article>
+          <article class="card stat-card"><small>✓ Submitted</small><strong id="stat-submitted">0</strong><div class="progress-line"><i id="submitted-bar"></i></div></article>
+          <article class="card stat-card wide"><small>◷ Next scheduled</small><strong id="stat-next">—</strong><p class="muted" id="stat-next-sub"></p></article>
+        </div>
+      </div>
+      <div class="section-head"><h3>Examinations</h3><button class="linklike" data-nav="exams">View all →</button></div>
+      <div id="dash-exams" class="exam-list"></div>
+    </section>
+
+    <section id="view-exams" class="view">
+      <header class="page-head simple"><div><h2 class="big-title small">Examinations</h2><p class="muted" id="exam-count"></p></div>
+      <button class="btn-orange-round" data-nav="setup" aria-label="Exam setup">+</button></header>
+      <label class="searchbar"><span>⌕</span><input id="exam-search" type="search" placeholder="Search examinations, subjects..."></label>
+      <div class="filter-row" id="exam-filters">
+        <button data-filter="all" class="active">All</button>
+        <button data-filter="open">Open <em id="count-open"></em></button>
+        <button data-filter="scheduled">Scheduled <em id="count-scheduled"></em></button>
+        <button data-filter="closed">Closed <em id="count-closed"></em></button>
+        <button data-filter="submitted">Submitted <em id="count-submitted"></em></button>
+      </div>
+      <div id="alert-banner" class="alert-banner hidden"></div>
+      <div id="exam-list" class="exam-list"></div>
+      <p id="exam-empty" class="empty hidden">No examinations match your search.</p>
+    </section>
+
+    <section id="view-instructions" class="view">
+      <button class="back-btn" data-nav="exams">← Examinations</button>
+      <div id="instructions-body"></div>
+    </section>
+
+    <section id="view-console" class="view"><div id="console-body"></div></section>
+    <section id="view-receipt" class="view"><div id="receipt-body"></div></section>
+
+    <section id="view-setup" class="view">
+      <h2 class="big-title small">Exam Setup</h2>
+      <p class="muted lead">Configure duration and schedule windows, or import a Part 1 question bank as JSON. Changes are saved in this browser (localStorage) for the standalone prototype.</p>
+      <article class="card form-card">
+        <h3>Configure examination</h3>
+        <label class="field"><span>Examination</span><select id="setup-exam"></select></label>
+        <div class="form-grid">
+          <label class="field"><span>Duration (minutes)</span><input id="setup-duration" type="number" min="1" max="600"></label>
+          <label class="field"><span>Status / window</span>
+            <select id="setup-status"><option value="open">Open</option><option value="scheduled">Scheduled</option><option value="closed">Closed</option></select></label>
+          <label class="field"><span>Schedule label</span><input id="setup-schedule" type="text" placeholder="e.g. Opens 22 Dec, 9:00 AM"></label>
+        </div>
+        <button id="setup-save" class="btn-primary slim">Save configuration</button>
+        <p id="setup-msg" class="success" role="status"></p>
+      </article>
+      <article class="card form-card">
+        <h3>Import Part 1 question bank (JSON)</h3>
+        <p class="muted">Paste JSON in the documented format, or choose a .json file. Importing creates a new open examination.</p>
+        <label class="field"><span>Question bank JSON</span><textarea id="import-json" rows="9" spellcheck="false" placeholder='{"title":"Sample Test","subject":"General","durationMinutes":10,"questions":[{"type":"single","text":"2 + 2 = ?","options":["3","4"],"answer":[1],"marks":1}]}'></textarea></label>
+        <div class="btn-row">
+          <label class="btn-ghost file-btn">Choose JSON file<input id="import-file" type="file" accept=".json,application/json" hidden></label>
+          <button id="import-btn" class="btn-primary slim">Import examination</button>
+        </div>
+        <p id="import-msg" role="status"></p>
+      </article>
+      <article class="card form-card">
+        <h3>Prototype data</h3>
+        <p class="muted">Reset seeded examinations and clear this student's attempts from localStorage.</p>
+        <button id="reset-btn" class="btn-ghost">Reset prototype data</button>
+      </article>
+    </section>
+
+    <section id="view-integration" class="view">
+      <h2 class="big-title small">Integration APIs</h2>
+      <p class="muted lead">Documented interfaces between Part 1 (Question Bank &amp; Assessment Management), this Part 2 delivery module, and Part 3 (Automated Evaluation &amp; Result Processing). Identifiers — <code>studentId</code>, <code>examId</code>, <code>questionId</code>, <code>attemptId</code> — stay consistent across all three parts.</p>
+      <div id="integration-body"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Mobile">
+    <button data-nav="dashboard" class="active"><span>⌂</span></button>
+    <button data-nav="exams"><span>▦</span></button>
+    <button data-nav="setup"><span>⚙</span></button>
+    <button data-nav="integration"><span>⇄</span></button>
+  </nav>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <h3 id="modal-title">Submit examination?</h3>
+    <p id="modal-text" class="muted"></p>
+    <div class="btn-row end">
+      <button id="modal-cancel" class="btn-ghost">Continue exam</button>
+      <button id="modal-confirm" class="btn-primary slim">Submit now</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="js/script.js"></script>
+</body>
+</html>
